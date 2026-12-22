@@ -1,0 +1,11 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql" url = env("DATABASE_URL") }
+enum Role { SUPER_ADMIN PLAYER }
+enum Rarity { COMMON RARE EPIC LEGENDARY MYTHIC }
+enum CardType { ATTACK DEFENSE PROTECTION BONUS TRAP SPECIAL }
+enum TransactionKind { DAILY_CHEST MATCH_REWARD SHOP_PURCHASE ADMIN_ADJUSTMENT REFUND }
+model User { id String @id @default(cuid()) email String @unique username String @unique passwordHash String role Role @default(PLAYER) active Boolean @default(true) coins Int @default(500) gems Int @default(25) xp Int @default(0) level Int @default(1) lastChestAt DateTime? createdAt DateTime @default(now()) updatedAt DateTime @updatedAt ownedCards OwnedCard[] transactions Transaction[] chestOpenings ChestOpening[] }
+model Card { id String @id @default(cuid()) name String description String type CardType rarity Rarity @default(COMMON) power Int @default(1) defense Int @default(0) energy Int @default(1) active Boolean @default(true) createdAt DateTime @default(now()) ownedBy OwnedCard[] }
+model OwnedCard { id String @id @default(cuid()) userId String cardId String quantity Int @default(1) level Int @default(1) user User @relation(fields:[userId],references:[id],onDelete:Cascade) card Card @relation(fields:[cardId],references:[id]) @@unique([userId,cardId]) }
+model Transaction { id String @id @default(cuid()) userId String kind TransactionKind coinsDelta Int @default(0) gemsDelta Int @default(0) description String actorId String? createdAt DateTime @default(now()) user User @relation(fields:[userId],references:[id],onDelete:Cascade) }
+model ChestOpening { id String @id @default(cuid()) userId String chestName String rewardType String rewardValue Int createdAt DateTime @default(now()) user User @relation(fields:[userId],references:[id],onDelete:Cascade) }
